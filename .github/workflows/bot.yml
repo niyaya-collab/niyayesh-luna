@@ -3,10 +3,10 @@ name: Moon journal
 on:
   workflow_dispatch:
   schedule:
-    # One wake each hour. The shift itself keeps listening for nearly three
-    # hours, so a late schedule does not put the bot to sleep. Nothing here
-    # starts another workflow.
-    - cron: "17 * * * *"
+    # Twice an hour, one workflow only. A new shift takes over the old one,
+    # so the bot does not sit idle after a shift ends. Nothing here starts
+    # another workflow.
+    - cron: "7,37 * * * *"
 
 permissions:
   contents: write
@@ -18,7 +18,7 @@ concurrency:
 jobs:
   run:
     runs-on: ubuntu-latest
-    timeout-minutes: 170
+    timeout-minutes: 350
     steps:
       - uses: actions/checkout@v4
         with:
@@ -34,7 +34,7 @@ jobs:
           DATA_KEY: ${{ secrets.DATA_KEY }}
           HOME_USERNAME: ${{ secrets.HOME_USERNAME }}
           PARTNER_CHAT_ID: ${{ secrets.PARTNER_CHAT_ID }}
-          WATCH_SECONDS: "9600"
+          WATCH_SECONDS: "20000"
           AUTO_PUSH: "1"
         run: |
           git config user.name "github-actions[bot]"
